@@ -1,0 +1,11 @@
+Problem eslint not support typescript 7
+
+pnpm add -D \
+  "typescript@npm:@typescript/typescript6@^6.0.2" \
+  "@typescript/native@npm:typescript@^7.0.2"
+
+merupakan temporary compatibility strategy.
+
+Ketika typescript-eslint sudah mendukung TypeScript 7 secara stabil, kita bisa menghapus compatibility package dan kembali menggunakan satu instalasi TypeScript.
+
+Perkembangannya bisa dilihat melalui typescript-eslint — Issue #10940.
