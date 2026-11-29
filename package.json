@@ -14,7 +14,9 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check"
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
+    "commands:register": "node --import tsx --env-file-if-exists=.env src/scripts/register-commands.ts",
+    "commands:register:prod": "node --env-file-if-exists=.env dist/scripts/register-commands.js"
   },
   "engines": {
     "node": ">=24 <25",

@@ -1,12 +1,16 @@
 import { Events } from 'discord.js';
+import { createCommandRegistry } from './core/registry/command.registry.js';
 
 import { env } from './config/env.js';
 import { createDiscordClient } from './core/client/discord.client.js';
 import { logger } from './infrastructure/logger/logger.js';
 import { registerCoreEvents } from './core/registry/event.registry.js';
+import { createComponentRegistry } from './core/registry/component.registry.js';
 
 export async function bootstrap(): Promise<void> {
   const client = createDiscordClient();
+  const commands = createCommandRegistry();
+  const components = createComponentRegistry();
 
   let isShuttingDown = false;
 
@@ -40,7 +44,7 @@ export async function bootstrap(): Promise<void> {
     void shutdown('SIGTERM');
   });
 
-  registerCoreEvents(client);
+  registerCoreEvents(client, commands, components);
 
   logger.info('Starting Aoi Discord Bot');
 
