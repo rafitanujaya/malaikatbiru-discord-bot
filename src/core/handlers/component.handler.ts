@@ -7,6 +7,8 @@ import type {
 } from '../types/component.types.js';
 
 import { logger } from '../../infrastructure/logger/logger.js';
+import { serializeError } from '../../shared/utils/error.utils.js';
+import { respondWithError } from '../utils/interaction-response.utils.js';
 
 const componentLogger = logger.child({
   component: 'component-handler',
@@ -47,27 +49,16 @@ export async function handleComponent<K extends ComponentType>(
       'Component executed successfully',
     );
   } catch (error: unknown) {
-    componentLogger.error(
-      {
-        customId: interaction.customId,
-        errorName:
-          error instanceof Error ? error.name : 'UnknownError',
-      },
-      'Component execution failed',
-    );
+  componentLogger.error(
+    {
+      customId: interaction.customId,
+      interactionId: interaction.id,
+      guildId: interaction.guildId,
+      error: serializeError(error),
+    },
+    'Component execution failed',
+  );
 
-    const content = 'Something went wrong. Please try again.';
-
-    if (interaction.replied || interaction.deferred) {
-      await interaction.followUp({
-        content,
-        flags: MessageFlags.Ephemeral,
-      });
-    } else {
-      await interaction.reply({
-        content,
-        flags: MessageFlags.Ephemeral,
-      });
-    }
+  await respondWithError(interaction, error);
   }
 }

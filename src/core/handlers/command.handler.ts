@@ -8,6 +8,9 @@ import type { BotCommand } from '../types/command.types.js';
 
 import { logger } from '../../infrastructure/logger/logger.js';
 
+import { serializeError } from '../../shared/utils/error.utils.js';
+import { respondWithError } from '../utils/interaction-response.utils.js';
+
 const commandLogger = logger.child({
   component: 'command-handler',
 });
@@ -47,28 +50,16 @@ export async function handleCommand(
     );
   } catch (error: unknown) {
     commandLogger.error(
-      {
-        command: interaction.commandName,
-        errorName:
-          error instanceof Error ? error.name : 'UnknownError',
-      },
-      'Command execution failed',
-    );
+    {
+      command: interaction.commandName,
+      interactionId: interaction.id,
+      guildId: interaction.guildId,
+      error: serializeError(error),
+    },
+    'Command execution failed',
+  );
 
-    const content = 'Something went wrong while executing this command.';
+  await respondWithError(interaction, error);
 
-    if (interaction.replied) {
-      await interaction.followUp({
-        content,
-        flags: MessageFlags.Ephemeral,
-      });
-    } else if (interaction.deferred) {
-      await interaction.editReply({ content });
-    } else {
-      await interaction.reply({
-        content,
-        flags: MessageFlags.Ephemeral,
-      });
-    }
   }
 }
