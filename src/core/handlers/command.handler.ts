@@ -1,8 +1,4 @@
-import {
-  MessageFlags,
-  type ChatInputCommandInteraction,
-  type Collection,
-} from 'discord.js';
+import { MessageFlags, type ChatInputCommandInteraction, type Collection } from 'discord.js';
 
 import type { BotCommand } from '../types/command.types.js';
 
@@ -10,6 +6,7 @@ import { logger } from '../../infrastructure/logger/logger.js';
 
 import { serializeError } from '../../shared/utils/error.utils.js';
 import { respondWithError } from '../utils/interaction-response.utils.js';
+import { validatePermissions } from '../middleware/permission.middleware.js';
 
 const commandLogger = logger.child({
   component: 'command-handler',
@@ -22,10 +19,7 @@ export async function handleCommand(
   const command = commands.get(interaction.commandName);
 
   if (!command) {
-    commandLogger.warn(
-      { command: interaction.commandName },
-      'Command not found',
-    );
+    commandLogger.warn({ command: interaction.commandName }, 'Command not found');
 
     await interaction.reply({
       content: 'This command is currently unavailable.',
@@ -38,6 +32,8 @@ export async function handleCommand(
   const startedAt = performance.now();
 
   try {
+    validatePermissions(interaction, command.permissions);
+
     await command.execute(interaction);
 
     commandLogger.debug(
@@ -50,16 +46,15 @@ export async function handleCommand(
     );
   } catch (error: unknown) {
     commandLogger.error(
-    {
-      command: interaction.commandName,
-      interactionId: interaction.id,
-      guildId: interaction.guildId,
-      error: serializeError(error),
-    },
-    'Command execution failed',
-  );
+      {
+        command: interaction.commandName,
+        interactionId: interaction.id,
+        guildId: interaction.guildId,
+        error: serializeError(error),
+      },
+      'Command execution failed',
+    );
 
-  await respondWithError(interaction, error);
-
+    await respondWithError(interaction, error);
   }
 }

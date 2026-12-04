@@ -16,8 +16,5 @@ export function registerCoreEvents(
   registerEvent(client, clientReadyEvent);
   registerEvent(client, clientErrorEvent);
 
-  registerEvent(
-    client,
-    createInteractionEvent(commands, components),
-  );
+  registerEvent(client, createInteractionEvent(commands, components));
 }

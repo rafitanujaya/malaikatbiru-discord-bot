@@ -1,11 +1,8 @@
 import { AppError } from '../errors/app.error.js';
 
-const DEFAULT_ERROR_MESSAGE =
-  'Something went wrong. Please try again.';
+const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
-export function getUserErrorMessage(
-  error: unknown,
-): string {
+export function getUserErrorMessage(error: unknown): string {
   if (error instanceof AppError) {
     return error.userMessage ?? DEFAULT_ERROR_MESSAGE;
   }

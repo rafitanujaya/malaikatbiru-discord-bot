@@ -1,6 +1,6 @@
 import { MessageFlags } from 'discord.js';
 
-import type { BotComponent } from '../types/component.types.js';
+import type { BotComponent } from '../../../core/types/component.types.js';
 
 export const pingButton: BotComponent<'button'> = {
   customId: 'core:ping',

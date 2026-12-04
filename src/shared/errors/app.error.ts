@@ -1,7 +1,4 @@
-import type {
-  AppErrorOptions,
-  ErrorCategory,
-} from './error.types.ts';
+import type { AppErrorOptions, ErrorCategory } from './error.types.ts';
 
 export class AppError extends Error {
   readonly code: string;

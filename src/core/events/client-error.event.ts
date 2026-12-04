@@ -4,9 +4,7 @@ import type { BotEvent } from '../types/event.types.js';
 
 import { logger } from '../../infrastructure/logger/logger.js';
 
-export const clientErrorEvent: BotEvent<
-  Events.Error
-> = {
+export const clientErrorEvent: BotEvent<Events.Error> = {
   name: Events.Error,
 
   execute(error) {

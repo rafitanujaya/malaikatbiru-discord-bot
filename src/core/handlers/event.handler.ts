@@ -18,12 +18,12 @@ export function registerEvent<K extends keyof ClientEvents>(
       await event.execute(...args);
     } catch (error: unknown) {
       eventLogger.error(
-    {
-      event: event.name,
-      error: serializeError(error),
-    },
-    'Event execution failed',
-  );
+        {
+          event: event.name,
+          error: serializeError(error),
+        },
+        'Event execution failed',
+      );
     }
   };
 

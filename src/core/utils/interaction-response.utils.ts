@@ -1,7 +1,4 @@
-import {
-  MessageFlags,
-  type RepliableInteraction,
-} from 'discord.js';
+import { MessageFlags, type RepliableInteraction } from 'discord.js';
 
 import { getUserErrorMessage } from '../../shared/utils/error.utils.js';
 

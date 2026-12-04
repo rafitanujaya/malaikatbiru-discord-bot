@@ -2,6 +2,7 @@ import type {
   ChatInputCommandInteraction,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
+import type { PermissionRequirements } from './permission.types.js';
 
 export interface BotCommand {
   data: {
@@ -9,7 +10,7 @@ export interface BotCommand {
     toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody;
   };
 
-  execute(
-    interaction: ChatInputCommandInteraction,
-  ): Promise<void>;
+  permissions?: PermissionRequirements;
+
+  execute(interaction: ChatInputCommandInteraction): Promise<void>;
 }

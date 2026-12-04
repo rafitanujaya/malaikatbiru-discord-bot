@@ -14,11 +14,7 @@ export function createInteractionEvent(
     name: Events.InteractionCreate,
 
     async execute(interaction) {
-      await handleInteraction(
-        interaction,
-        commands,
-        components,
-      );
+      await handleInteraction(interaction, commands, components);
     },
   };
 }

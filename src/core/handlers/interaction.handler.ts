@@ -1,8 +1,4 @@
-import {
-  MessageFlags,
-  type Interaction,
-  type Collection,
-} from 'discord.js';
+import { MessageFlags, type Interaction, type Collection } from 'discord.js';
 
 import type { BotCommand } from '../types/command.types.js';
 import type { ComponentRegistry } from '../types/component.types.js';
@@ -34,25 +30,16 @@ export async function handleInteraction(
   }
 
   if (interaction.isButton()) {
-    await handleComponent<'button'>(
-      interaction,
-      components.button,
-    );
+    await handleComponent<'button'>(interaction, components.button);
     return;
   }
 
   if (interaction.isAnySelectMenu()) {
-    await handleComponent<'select'>(
-      interaction,
-      components.select,
-    );
+    await handleComponent<'select'>(interaction, components.select);
     return;
   }
 
   if (interaction.isModalSubmit()) {
-    await handleComponent<'modal'>(
-      interaction,
-      components.modal,
-    );
+    await handleComponent<'modal'>(interaction, components.modal);
   }
 }
