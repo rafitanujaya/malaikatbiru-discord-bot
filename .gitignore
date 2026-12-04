@@ -29,3 +29,10 @@ Thumbs.db
 
 # IDE
 .idea/
+
+# Database files
+/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal

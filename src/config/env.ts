@@ -10,6 +10,8 @@ const envSchema = z.object({
   DISCORD_CLIENT_ID: z.string().regex(/^\d{17,20}$/),
 
   DISCORD_GUILD_ID: z.string().regex(/^\d{17,20}$/),
+
+  DATABASE_PATH: z.string().trim().min(1).default('./data/aoi.sqlite'),
 });
 
 const result = envSchema.safeParse(process.env);

@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check",
     "commands:register": "node --import tsx --env-file-if-exists=.env src/scripts/register-commands.ts",
-    "commands:register:prod": "node --env-file-if-exists=.env dist/scripts/register-commands.js"
+    "commands:register:prod": "node --env-file-if-exists=.env dist/scripts/register-commands.js",
+    "db:check": "node --import tsx --env-file-if-exists=.env src/scripts/check-database.ts"
   },
   "engines": {
     "node": ">=24 <25",
@@ -28,8 +29,10 @@
   "packageManager": "pnpm@10.14.0",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.19.4",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.14.0",
@@ -40,7 +43,9 @@
     "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
+    "better-sqlite3": "^13.2.0",
     "discord.js": "^14.28.1",
+    "drizzle-orm": "^0.45.4",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   }
