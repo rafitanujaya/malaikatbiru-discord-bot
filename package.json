@@ -17,7 +17,10 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check",
     "commands:register": "node --import tsx --env-file-if-exists=.env src/scripts/register-commands.ts",
     "commands:register:prod": "node --env-file-if-exists=.env dist/scripts/register-commands.js",
-    "db:check": "node --import tsx --env-file-if-exists=.env src/scripts/check-database.ts"
+    "db:check": "node --import tsx --env-file-if-exists=.env src/scripts/check-database.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "engines": {
     "node": ">=24 <25",

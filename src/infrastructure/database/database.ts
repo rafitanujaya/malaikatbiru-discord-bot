@@ -4,18 +4,17 @@ import { dirname, resolve } from 'node:path';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 
-import { env } from '../../../config/env.js';
-import { logger } from '../../logger/logger.js';
+import { env } from '../../config/env.js';
+import { logger } from '../logger/logger.js';
+
+import * as schema from './schema/index.js';
 
 const databaseLogger = logger.child({
   component: 'database',
 });
 
-export function createDatabase(
-  path = env.DATABASE_PATH,
-) {
-  const databasePath =
-    path === ':memory:' ? path : resolve(path);
+export function createDatabase(path = env.DATABASE_PATH) {
+  const databasePath = path === ':memory:' ? path : resolve(path);
 
   if (databasePath !== ':memory:') {
     mkdirSync(dirname(databasePath), {
@@ -31,7 +30,9 @@ export function createDatabase(
     sqlite.pragma('busy_timeout = 5000');
     sqlite.pragma('synchronous = NORMAL');
 
-    const db = drizzle(sqlite);
+    const db = drizzle(sqlite, {
+      schema,
+    });
 
     databaseLogger.info(
       {
@@ -53,9 +54,7 @@ export function createDatabase(
 
         sqlite.close();
 
-        databaseLogger.info(
-          'Database connection closed',
-        );
+        databaseLogger.info('Database connection closed');
       },
     };
   } catch (error) {
@@ -65,8 +64,6 @@ export function createDatabase(
   }
 }
 
-export type DatabaseContext = ReturnType<
-  typeof createDatabase
->;
+export type DatabaseContext = ReturnType<typeof createDatabase>;
 
 export type AppDatabase = DatabaseContext['db'];
