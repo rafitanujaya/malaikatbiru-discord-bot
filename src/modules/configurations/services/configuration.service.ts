@@ -16,9 +16,12 @@ import { moduleNameSchema, moduleConfigUpdateSchema } from '../schemas/module-co
 
 import type { ConfigurationActor } from '../types/configuration.types.js';
 
+import { ConfigurationCache } from '../cache/configuration.cache.js';
+
 export class ConfigurationService {
   private readonly guildRepository: GuildConfigRepository;
   private readonly moduleRepository: ModuleConfigRepository;
+  private readonly cache = new ConfigurationCache();
 
   constructor(private readonly db: AppDatabase) {
     this.guildRepository = new GuildConfigRepository(db);
@@ -41,9 +44,17 @@ export class ConfigurationService {
         moduleRepository.ensure(validGuildId, moduleName);
       }
     });
+
+    this.refreshGuildCache(validGuildId);
   }
 
   getGuildConfig(guildId: string): GuildConfig {
+    const cached = this.cache.getGuild(guildId);
+
+    if (cached) {
+      return cached;
+    }
+
     const config = this.guildRepository.findById(guildId);
 
     if (!config) {
@@ -55,11 +66,13 @@ export class ConfigurationService {
       });
     }
 
+    this.cache.setGuild(config);
+
     return config;
   }
 
   getModuleConfig(guildId: string, moduleName: string): ModuleConfig {
-    const config = this.moduleRepository.findById(guildId, moduleName);
+    const config = this.findModuleConfig(guildId, moduleName);
 
     if (!config) {
       throw new AppError({
@@ -78,7 +91,7 @@ export class ConfigurationService {
   }
 
   isModuleEnabled(guildId: string, moduleName: string): boolean {
-    const config = this.moduleRepository.findById(guildId, moduleName);
+    const config = this.findModuleConfig(guildId, moduleName);
 
     return config?.enabled ?? false;
   }
@@ -86,7 +99,7 @@ export class ConfigurationService {
   updateGuildConfig(guildId: string, input: unknown, actor: ConfigurationActor): GuildConfig {
     const data = this.validate(guildConfigUpdateSchema, input);
 
-    return this.db.transaction((tx) => {
+    const updated = this.db.transaction((tx) => {
       const repository = new GuildConfigRepository(tx);
 
       const auditRepository = new ConfigAuditLogRepository(tx);
@@ -131,6 +144,10 @@ export class ConfigurationService {
 
       return next;
     });
+
+    this.cache.setGuild(updated);
+
+    return updated;
   }
 
   updateModuleConfig(
@@ -143,7 +160,7 @@ export class ConfigurationService {
 
     const data = this.validate(moduleConfigUpdateSchema, input);
 
-    return this.db.transaction((tx) => {
+    const updated = this.db.transaction((tx) => {
       const repository = new ModuleConfigRepository(tx);
 
       const auditRepository = new ConfigAuditLogRepository(tx);
@@ -189,6 +206,10 @@ export class ConfigurationService {
 
       return next;
     });
+
+    this.cache.setModule(updated);
+
+    return updated;
   }
 
   setModuleEnabled(
@@ -199,6 +220,48 @@ export class ConfigurationService {
   ): ModuleConfig {
     return this.updateModuleConfig(guildId, moduleName, { enabled }, actor);
   }
+
+  private findModuleConfig(guildId: string, moduleName: string): ModuleConfig | undefined {
+    const cached = this.cache.getModule(guildId, moduleName);
+
+    if (cached) {
+      return cached;
+    }
+
+    const config = this.moduleRepository.findById(guildId, moduleName);
+
+    if (config) {
+      this.cache.setModule(config);
+    }
+
+    return config;
+  }
+
+  refreshGuildCache(guildId: string): void {
+  const guild = this.guildRepository.findById(guildId);
+
+  if (!guild) {
+    this.cache.invalidateGuild(guildId);
+
+    throw new AppError({
+      code: 'GUILD_CONFIG_NOT_FOUND',
+      category: 'NOT_FOUND',
+      message: 'Guild configuration not found',
+      userMessage: 'Server configuration is unavailable.',
+    });
+  }
+
+  const modules =
+    this.moduleRepository.findByGuildId(guildId);
+
+  this.cache.invalidateGuild(guildId);
+
+  this.cache.setGuild(guild);
+
+  for (const module of modules) {
+    this.cache.setModule(module);
+  }
+}
 
   private validate<T>(schema: z.ZodType<T>, input: unknown): T {
     const result = schema.safeParse(input);
