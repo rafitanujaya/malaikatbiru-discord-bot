@@ -15,6 +15,7 @@ export interface ModuleContext {
 
 export interface BotModule {
   readonly name: string;
+  readonly configurable?: boolean;
 
   register(context: ModuleContext): void;
 }

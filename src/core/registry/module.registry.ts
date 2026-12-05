@@ -14,6 +14,7 @@ import {
 import { registerEvent } from '../handlers/event.handler.js';
 
 import { logger } from '../../infrastructure/logger/logger.js';
+import type { ExecutionTracker } from '../lifecycle/execution-tracker.js';
 
 const moduleLogger = logger.child({
   component: 'module-registry',
@@ -25,7 +26,7 @@ export function createModuleRegistry(modules: readonly BotModule[]) {
 
   const moduleNames = new Set<string>();
 
-  const eventRegistrations: Array<(client: Client) => void> = [];
+  const eventRegistrations: Array<(client: Client, tracker: ExecutionTracker) => void> = [];
 
   const context: ModuleContext = {
     registerCommand(command) {
@@ -33,8 +34,8 @@ export function createModuleRegistry(modules: readonly BotModule[]) {
     },
 
     registerEvent<K extends keyof ClientEvents>(event: BotEvent<K>) {
-      eventRegistrations.push((client) => {
-        registerEvent(client, event);
+      eventRegistrations.push((client, tracker) => {
+        registerEvent(client, event, tracker);
       });
     },
 
@@ -70,9 +71,9 @@ export function createModuleRegistry(modules: readonly BotModule[]) {
     components,
     moduleNames,
 
-    registerEvents(client: Client): void {
+    registerEvents(client: Client, tracker: ExecutionTracker): void {
       for (const registration of eventRegistrations) {
-        registration(client);
+        registration(client, tracker);
       }
     },
   };

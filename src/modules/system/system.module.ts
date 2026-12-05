@@ -5,6 +5,7 @@ import { pingButton } from './components/ping.button.js';
 
 export const systemModule: BotModule = {
   name: 'system',
+  configurable: false,
 
   register(context) {
     context.registerCommand(pingCommand);
