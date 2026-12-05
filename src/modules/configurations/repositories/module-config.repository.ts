@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 
-import type { AppDatabase } from '../../../infrastructure/database/database.js';
+import type { DatabaseExecutor } from '../../../infrastructure/database/database.js';
 
 import {
   moduleConfigs,
@@ -8,49 +8,28 @@ import {
   type NewModuleConfig,
 } from '../../../infrastructure/database/schema/index.js';
 
-type ModuleConfigUpdate = Partial<
-  Pick<ModuleConfig, 'enabled' | 'config'>
->;
+type ModuleConfigUpdate = Partial<Pick<ModuleConfig, 'enabled' | 'config'>>;
 
 export class ModuleConfigRepository {
-  constructor(private readonly db: AppDatabase) {}
+  constructor(private readonly db: DatabaseExecutor) {}
 
-  findById(
-    guildId: string,
-    moduleName: string,
-  ): ModuleConfig | undefined {
+  findById(guildId: string, moduleName: string): ModuleConfig | undefined {
     return this.db
       .select()
       .from(moduleConfigs)
-      .where(
-        and(
-          eq(moduleConfigs.guildId, guildId),
-          eq(moduleConfigs.moduleName, moduleName),
-        ),
-      )
+      .where(and(eq(moduleConfigs.guildId, guildId), eq(moduleConfigs.moduleName, moduleName)))
       .get();
   }
 
   findByGuildId(guildId: string): ModuleConfig[] {
-    return this.db
-      .select()
-      .from(moduleConfigs)
-      .where(eq(moduleConfigs.guildId, guildId))
-      .all();
+    return this.db.select().from(moduleConfigs).where(eq(moduleConfigs.guildId, guildId)).all();
   }
 
   create(data: NewModuleConfig): ModuleConfig {
-    return this.db
-      .insert(moduleConfigs)
-      .values(data)
-      .returning()
-      .get();
+    return this.db.insert(moduleConfigs).values(data).returning().get();
   }
 
-  ensure(
-    guildId: string,
-    moduleName: string,
-  ): void {
+  ensure(guildId: string, moduleName: string): void {
     this.db
       .insert(moduleConfigs)
       .values({
@@ -58,31 +37,19 @@ export class ModuleConfigRepository {
         moduleName,
       })
       .onConflictDoNothing({
-        target: [
-          moduleConfigs.guildId,
-          moduleConfigs.moduleName,
-        ],
+        target: [moduleConfigs.guildId, moduleConfigs.moduleName],
       })
       .run();
   }
 
-  update(
-    guildId: string,
-    moduleName: string,
-    data: ModuleConfigUpdate,
-  ): ModuleConfig | undefined {
+  update(guildId: string, moduleName: string, data: ModuleConfigUpdate): ModuleConfig | undefined {
     return this.db
       .update(moduleConfigs)
       .set({
         ...data,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(moduleConfigs.guildId, guildId),
-          eq(moduleConfigs.moduleName, moduleName),
-        ),
-      )
+      .where(and(eq(moduleConfigs.guildId, guildId), eq(moduleConfigs.moduleName, moduleName)))
       .returning()
       .get();
   }
@@ -100,10 +67,7 @@ export class ModuleConfigRepository {
         ...data,
       })
       .onConflictDoUpdate({
-        target: [
-          moduleConfigs.guildId,
-          moduleConfigs.moduleName,
-        ],
+        target: [moduleConfigs.guildId, moduleConfigs.moduleName],
         set: {
           ...data,
           updatedAt: new Date(),

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 
-import type { AppDatabase } from '../../../infrastructure/database/database.js';
+import type { DatabaseExecutor } from '../../../infrastructure/database/database.js';
 
 import {
   guildConfigs,
@@ -8,34 +8,21 @@ import {
   type NewGuildConfig,
 } from '../../../infrastructure/database/schema/index.js';
 
-type GuildConfigUpdate = Partial<
-  Pick<GuildConfig, 'locale' | 'timezone'>
->;
+type GuildConfigUpdate = Partial<Pick<GuildConfig, 'locale' | 'timezone'>>;
 
 export class GuildConfigRepository {
-  constructor(private readonly db: AppDatabase) {}
+  constructor(private readonly db: DatabaseExecutor) {}
 
   findById(guildId: string): GuildConfig | undefined {
-    return this.db
-      .select()
-      .from(guildConfigs)
-      .where(eq(guildConfigs.guildId, guildId))
-      .get();
+    return this.db.select().from(guildConfigs).where(eq(guildConfigs.guildId, guildId)).get();
   }
 
   findAll(): GuildConfig[] {
-    return this.db
-      .select()
-      .from(guildConfigs)
-      .all();
+    return this.db.select().from(guildConfigs).all();
   }
 
   create(data: NewGuildConfig): GuildConfig {
-    return this.db
-      .insert(guildConfigs)
-      .values(data)
-      .returning()
-      .get();
+    return this.db.insert(guildConfigs).values(data).returning().get();
   }
 
   ensure(guildId: string): void {
@@ -48,10 +35,7 @@ export class GuildConfigRepository {
       .run();
   }
 
-  update(
-    guildId: string,
-    data: GuildConfigUpdate,
-  ): GuildConfig | undefined {
+  update(guildId: string, data: GuildConfigUpdate): GuildConfig | undefined {
     return this.db
       .update(guildConfigs)
       .set({

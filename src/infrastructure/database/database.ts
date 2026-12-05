@@ -67,3 +67,7 @@ export function createDatabase(path = env.DATABASE_PATH) {
 export type DatabaseContext = ReturnType<typeof createDatabase>;
 
 export type AppDatabase = DatabaseContext['db'];
+
+export type DatabaseTransaction = Parameters<Parameters<AppDatabase['transaction']>[0]>[0];
+
+export type DatabaseExecutor = AppDatabase | DatabaseTransaction;

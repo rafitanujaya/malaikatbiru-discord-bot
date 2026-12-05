@@ -74,10 +74,7 @@
       "indexes": {
         "config_audit_logs_guild_created_at_idx": {
           "name": "config_audit_logs_guild_created_at_idx",
-          "columns": [
-            "guild_id",
-            "created_at"
-          ],
+          "columns": ["guild_id", "created_at"],
           "isUnique": false
         }
       },
@@ -86,12 +83,8 @@
           "name": "config_audit_logs_guild_id_guild_configs_guild_id_fk",
           "tableFrom": "config_audit_logs",
           "tableTo": "guild_configs",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "guild_id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["guild_id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -201,22 +194,15 @@
           "name": "module_configs_guild_id_guild_configs_guild_id_fk",
           "tableFrom": "module_configs",
           "tableTo": "guild_configs",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "guild_id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["guild_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "module_configs_guild_id_module_name_pk": {
-          "columns": [
-            "guild_id",
-            "module_name"
-          ],
+          "columns": ["guild_id", "module_name"],
           "name": "module_configs_guild_id_module_name_pk"
         }
       },

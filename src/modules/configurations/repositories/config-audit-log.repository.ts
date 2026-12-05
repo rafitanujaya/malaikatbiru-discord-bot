@@ -1,6 +1,6 @@
 import { desc, eq } from 'drizzle-orm';
 
-import type { AppDatabase } from '../../../infrastructure/database/database.js';
+import type { DatabaseExecutor } from '../../../infrastructure/database/database.js';
 
 import {
   configAuditLogs,
@@ -9,37 +9,22 @@ import {
 } from '../../../infrastructure/database/schema/index.js';
 
 export class ConfigAuditLogRepository {
-  constructor(private readonly db: AppDatabase) {}
+  constructor(private readonly db: DatabaseExecutor) {}
 
   create(data: NewConfigAuditLog): ConfigAuditLog {
-    return this.db
-      .insert(configAuditLogs)
-      .values(data)
-      .returning()
-      .get();
+    return this.db.insert(configAuditLogs).values(data).returning().get();
   }
 
   findById(id: number): ConfigAuditLog | undefined {
-    return this.db
-      .select()
-      .from(configAuditLogs)
-      .where(eq(configAuditLogs.id, id))
-      .get();
+    return this.db.select().from(configAuditLogs).where(eq(configAuditLogs.id, id)).get();
   }
 
-  findByGuildId(
-    guildId: string,
-    limit = 50,
-    offset = 0,
-  ): ConfigAuditLog[] {
+  findByGuildId(guildId: string, limit = 50, offset = 0): ConfigAuditLog[] {
     return this.db
       .select()
       .from(configAuditLogs)
       .where(eq(configAuditLogs.guildId, guildId))
-      .orderBy(
-        desc(configAuditLogs.createdAt),
-        desc(configAuditLogs.id),
-      )
+      .orderBy(desc(configAuditLogs.createdAt), desc(configAuditLogs.id))
       .limit(limit)
       .offset(offset)
       .all();
