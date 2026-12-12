@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { TICKET_LIMITS } from '../constants/ticket.constants.js';
 import type { TicketCategory } from '../schemas/ticket.schema.js';
 import type { TicketCreationSession } from '../types/ticket.types.js';
@@ -27,6 +28,7 @@ export class TicketSessionService {
       guildId,
       userId,
       category,
+      nonce: randomUUID(),
       expiresAt: now + TICKET_LIMITS.SESSION_TTL_MS,
     };
 
