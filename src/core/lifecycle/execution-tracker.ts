@@ -11,15 +11,12 @@ export class ExecutionTracker {
     return this.accepting;
   }
 
-  async run(
-    execute: () => void | Promise<void>,
-  ): Promise<void> {
+  async run(execute: () => void | Promise<void>): Promise<void> {
     if (!this.accepting) {
       return;
     }
 
-    const execution = Promise.resolve()
-      .then(execute);
+    const execution = Promise.resolve().then(execute);
 
     this.active.add(execution);
 

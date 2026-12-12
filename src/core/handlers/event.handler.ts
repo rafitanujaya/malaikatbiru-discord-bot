@@ -1,7 +1,4 @@
-import type {
-  Client,
-  ClientEvents,
-} from 'discord.js';
+import type { Client, ClientEvents } from 'discord.js';
 
 import type { BotEvent } from '../types/event.types.js';
 import type { ExecutionTracker } from '../lifecycle/execution-tracker.js';
@@ -13,37 +10,35 @@ const eventLogger = logger.child({
   component: 'event-handler',
 });
 
-export function registerEvent<
-  K extends keyof ClientEvents
->(
+export function registerEvent<K extends keyof ClientEvents>(
   client: Client,
   event: BotEvent<K>,
   tracker: ExecutionTracker,
 ): void {
-  const listener = (
-    ...args: ClientEvents[K]
-  ): void => {
-    void tracker.run(async () => {
-      try {
-        await event.execute(...args);
-      } catch (error: unknown) {
+  const listener = (...args: ClientEvents[K]): void => {
+    void tracker
+      .run(async () => {
+        try {
+          await event.execute(...args);
+        } catch (error: unknown) {
+          eventLogger.error(
+            {
+              event: event.name,
+              error: serializeError(error),
+            },
+            'Event execution failed',
+          );
+        }
+      })
+      .catch((error: unknown) => {
         eventLogger.error(
           {
             event: event.name,
             error: serializeError(error),
           },
-          'Event execution failed',
+          'Event tracking failed',
         );
-      }
-    }).catch((error: unknown) => {
-      eventLogger.error(
-        {
-          event: event.name,
-          error: serializeError(error),
-        },
-        'Event tracking failed',
-      );
-    });
+      });
   };
 
   if (event.once) {

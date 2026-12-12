@@ -238,30 +238,29 @@ export class ConfigurationService {
   }
 
   refreshGuildCache(guildId: string): void {
-  const guild = this.guildRepository.findById(guildId);
+    const guild = this.guildRepository.findById(guildId);
 
-  if (!guild) {
+    if (!guild) {
+      this.cache.invalidateGuild(guildId);
+
+      throw new AppError({
+        code: 'GUILD_CONFIG_NOT_FOUND',
+        category: 'NOT_FOUND',
+        message: 'Guild configuration not found',
+        userMessage: 'Server configuration is unavailable.',
+      });
+    }
+
+    const modules = this.moduleRepository.findByGuildId(guildId);
+
     this.cache.invalidateGuild(guildId);
 
-    throw new AppError({
-      code: 'GUILD_CONFIG_NOT_FOUND',
-      category: 'NOT_FOUND',
-      message: 'Guild configuration not found',
-      userMessage: 'Server configuration is unavailable.',
-    });
+    this.cache.setGuild(guild);
+
+    for (const module of modules) {
+      this.cache.setModule(module);
+    }
   }
-
-  const modules =
-    this.moduleRepository.findByGuildId(guildId);
-
-  this.cache.invalidateGuild(guildId);
-
-  this.cache.setGuild(guild);
-
-  for (const module of modules) {
-    this.cache.setModule(module);
-  }
-}
 
   private validate<T>(schema: z.ZodType<T>, input: unknown): T {
     const result = schema.safeParse(input);

@@ -12,6 +12,16 @@ const envSchema = z.object({
   DISCORD_GUILD_ID: z.string().regex(/^\d{17,20}$/),
 
   DATABASE_PATH: z.string().trim().min(1).default('./data/aoi.sqlite'),
+  DATABASE_BACKUP_PATH: z.string().trim().min(1).default('./backups'),
+
+  DATABASE_BACKUP_RETENTION: z.coerce.number().int().min(1).max(365).default(7),
+  DISCORD_RULES_CHANNEL_ID: z.string().regex(/^\d{17,20}$/),
+
+  DISCORD_ANNOUNCEMENT_CHANNEL_ID: z.string().regex(/^\d{17,20}$/),
+
+  DISCORD_SERVER_MAPS_CHANNEL_ID: z.string().regex(/^\d{17,20}$/),
+
+  DISCORD_SELECT_ROLE_CHANNEL_ID: z.string().regex(/^\d{17,20}$/),
 });
 
 const result = envSchema.safeParse(process.env);

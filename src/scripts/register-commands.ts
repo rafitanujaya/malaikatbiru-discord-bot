@@ -6,12 +6,12 @@ import { logger } from '../infrastructure/logger/logger.js';
 
 import { createModuleRegistry } from '../core/registry/module.registry.js';
 
-import { modules } from '../modules/index.js';
+import { commandDefinitions } from '../modules/index.js';
 
 async function registerCommands(): Promise<void> {
-  const { commands } = createModuleRegistry(modules);
+  //   const { commands } = createModuleRegistry(modules);
 
-  const body = commands.map((command) => command.data.toJSON());
+  const body = commandDefinitions.map((command) => command.toJSON());
 
   if (body.length === 0) {
     throw new Error('Refusing to register an empty command list');

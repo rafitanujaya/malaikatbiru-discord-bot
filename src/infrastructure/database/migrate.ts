@@ -10,22 +10,14 @@ const migrationLogger = logger.child({
   component: 'database-migration',
 });
 
-export function runDatabaseMigrations(
-  db: AppDatabase,
-): void {
-  const migrationsFolder = fileURLToPath(
-    new URL('../../../drizzle/', import.meta.url),
-  );
+export function runDatabaseMigrations(db: AppDatabase): void {
+  const migrationsFolder = fileURLToPath(new URL('../../../drizzle/', import.meta.url));
 
-  migrationLogger.info(
-    'Applying database migrations',
-  );
+  migrationLogger.info('Applying database migrations');
 
   migrate(db, {
     migrationsFolder,
   });
 
-  migrationLogger.info(
-    'Database migrations completed',
-  );
+  migrationLogger.info('Database migrations completed');
 }

@@ -9,3 +9,5 @@ merupakan temporary compatibility strategy.
 Ketika typescript-eslint sudah mendukung TypeScript 7 secara stabil, kita bisa menghapus compatibility package dan kembali menggunakan satu instalasi TypeScript.
 
 Perkembangannya bisa dilihat melalui typescript-eslint — Issue #10940.
+
+Principle of Least Privilege (PoLP), yaitu setiap aplikasi hanya diberikan akses yang dibutuhkan untuk menjalankan tanggung jawabnya.
