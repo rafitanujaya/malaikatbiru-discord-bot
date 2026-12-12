@@ -8,12 +8,9 @@ import {
   statSync,
   unlinkSync,
 } from 'node:fs';
-
 import { randomUUID } from 'node:crypto';
 import { basename, join, resolve } from 'node:path';
-
 import Database from 'better-sqlite3';
-
 import { logger } from '../logger/logger.js';
 
 const backupLogger = logger.child({
@@ -30,13 +27,19 @@ export function verifyDatabaseBackup(backupPath: string): void {
   });
 
   try {
-    const integrity = sqlite.pragma('integrity_check') as Array<{ integrity_check: string }>;
+    const integrity = sqlite.pragma('integrity_check', {
+      simple: true,
+    });
 
-    if (integrity.length !== 1 || integrity[0]?.integrity_check !== 'ok') {
+    if (integrity !== 'ok') {
       throw new Error('Database integrity check failed');
     }
 
     const foreignKeyViolations = sqlite.pragma('foreign_key_check');
+
+    if (!Array.isArray(foreignKeyViolations)) {
+      throw new Error('Invalid database foreign key check result');
+    }
 
     if (foreignKeyViolations.length > 0) {
       throw new Error('Database foreign key check failed');
